@@ -215,9 +215,10 @@ export class AIService {
     userMessage: string;
     temperature: number;
   }): Promise<string> {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-      params.model
-    )}:generateContent?key=${encodeURIComponent(params.apiKey)}`;
+    const geminiEndpoint = (model: string) =>
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        model
+      )}:generateContent`;
 
     const contents: Array<{ role: 'user' | 'model'; parts: Array<{ text: string }> }> = [];
     for (const msg of params.history) {
@@ -246,25 +247,38 @@ export class AIService {
       });
     }
 
-    const response = await this.fetchImpl(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        systemInstruction: {
-          parts: [{ text: params.systemPrompt }],
-        },
-        contents,
-        generationConfig: {
-          temperature: params.temperature,
-          maxOutputTokens: 1024,
-        },
-      }),
-      signal: AbortSignal.timeout(25_000),
+    const requestBody = JSON.stringify({
+      systemInstruction: {
+        parts: [{ text: params.systemPrompt }],
+      },
+      contents,
+      generationConfig: {
+        temperature: params.temperature,
+        maxOutputTokens: 4096,
+      },
     });
 
-    if (!response.ok) {
-      const errorText = await response.text().catch(() => '');
-      throw new Error(`Gemini API lỗi (${response.status}): ${errorText.slice(0, 240)}`);
+    // Thử model được cấu hình trước; nếu model không tồn tại (404) thì dùng alias mới nhất.
+    const modelsToTry = Array.from(new Set([params.model, 'gemini-flash-latest']));
+    let response: Response | undefined;
+    for (const model of modelsToTry) {
+      // Khóa API kiểu mới của Google AI Studio ("AQ.") bắt buộc gửi qua header x-goog-api-key.
+      response = await this.fetchImpl(geminiEndpoint(model), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': params.apiKey,
+        },
+        body: requestBody,
+        signal: AbortSignal.timeout(25_000),
+      });
+      if (response.status !== 404) break;
+      console.warn(`[AI] Gemini model "${model}" không khả dụng (404), thử model dự phòng...`);
+    }
+
+    if (!response || !response.ok) {
+      const errorText = response ? await response.text().catch(() => '') : '';
+      throw new Error(`Gemini API lỗi (${response?.status}): ${errorText.slice(0, 240)}`);
     }
 
     const data = (await response.json()) as {
