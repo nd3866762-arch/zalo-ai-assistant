@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zalo AI Assistant — Bảng Điều Khiển Trợ Lý Zalo OA &amp; Bot</title>
+  <meta
+    name="description"
+    content="Trợ lý AI thông minh cho Zalo Official Account (OA API v3.0) và Zalo Bot Platform tích hợp Google Gemini, cơ sở tri thức nội bộ và quản lý hội thoại."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Thanh điều hướng bên trái -->
+    <aside class="sidebar" aria-label="Điều hướng chính">
+      <div class="brand-block">
+        <div class="brand-logo" aria-hidden="true">Z·AI</div>
+        <div>
+          <p class="brand-title">Zalo AI Assistant</p>
+          <p class="brand-subtitle">OA v3.0 &amp; Bot Console</p>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="main-nav">
+        <button type="button" class="nav-btn active" id="nav-simulator" data-target="view-simulator">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
+            <span>Giả lập Chat Zalo</span>
+          </span>
+        </button>
+
+        <button type="button" class="nav-btn" id="nav-inbox" data-target="view-inbox">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+            <span>Hộp thư khách hàng</span>
+          </span>
+          <span class="nav-counter" id="badge-conv-count">0</span>
+        </button>
+
+        <button type="button" class="nav-btn" id="nav-ai" data-target="view-ai">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2a4 4 0 0 1 4 4v2h2a2 2 0 0 1 2 2v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-8a2 2 0 0 1 2-2h2V6a4 4 0 0 1 4-4z" />
+              <line x1="9" y1="13" x2="9.01" y2="13" />
+              <line x1="15" y1="13" x2="15.01" y2="13" />
+            </svg>
+            <span>Huấn luyện AI &amp; Tri thức</span>
+          </span>
+          <span class="nav-counter" id="badge-kb-count">4</span>
+        </button>
+
+        <button type="button" class="nav-btn" id="nav-zalo" data-target="view-zalo">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+            </svg>
+            <span>Kết nối Zalo OA &amp; Bot</span>
+          </span>
+        </button>
+      </nav>
+
+      <div class="sidebar-status-box" aria-label="Trạng thái hệ thống">
+        <div class="status-row">
+          <span>Bộ não AI</span>
+          <span class="status-dot warn" id="status-ai-pill">Tri thức nội bộ</span>
+        </div>
+        <div class="status-row">
+          <span>Zalo OA v3.0</span>
+          <span class="status-dot warn" id="status-oa-pill">Chờ cấu hình</span>
+        </div>
+        <div class="status-row">
+          <span>Tự động trả lời</span>
+          <span class="status-dot ok" id="status-autoreply-pill">Đang bật</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Khu vực làm việc chính -->
+    <main class="main-workspace">
+      <header class="top-bar">
+        <div>
+          <h1 class="page-heading" id="topbar-title">Giả lập Chat Zalo &amp; Kiểm thử Webhook</h1>
+          <p class="page-desc" id="topbar-desc">
+            Trò chuyện trực tiếp với Trợ lý AI và kiểm tra chữ ký MAC X-ZEvent-Signature chuẩn Zalo Official Account.
+          </p>
+        </div>
+        <div class="top-bar-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-refresh-status">
+            Làm mới dữ liệu
+          </button>
+        </div>
+      </header>
+
+      <!-- TAB 1: GIẢ LẬP CHAT ZALO & WEBHOOK INSPECTOR -->
+      <section class="view-panel active" id="view-simulator" aria-labelledby="topbar-title">
+        <div class="simulator-layout">
+          <!-- Khung cửa sổ chat chuẩn Zalo OA -->
+          <div class="zalo-phone-frame">
+            <div class="zalo-chat-header">
+              <div class="zalo-oa-identity">
+                <div class="zalo-oa-avatar">
+                  <span>OA</span>
+                  <span class="oa-verified-tick" title="Zalo Official Account Verified">✓</span>
+                </div>
+                <div>
+                  <div class="zalo-oa-name" id="sim-oa-display-name">Trợ lý Zalo AI</div>
+                  <div class="zalo-oa-sub" id="sim-oa-mode-label">Official Account • Trả lời tức thì</div>
+                </div>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-sim-reset">
+                Làm mới đoạn chat
+              </button>
+            </div>
+
+            <div class="zalo-chat-messages" id="sim-messages-container">
+              <!-- Tin nhắn được render động -->
+            </div>
+
+            <div class="quick-prompts" aria-label="Câu hỏi gợi ý nhanh">
+              <button type="button" class="chip-btn" data-prompt="Shop mở cửa mấy giờ vậy ạ?">
+                Giờ mở cửa?
+              </button>
+              <button type="button" class="chip-btn" data-prompt="Phí ship đi tỉnh và freeship thế nào?">
+                Phí giao hàng?
+              </button>
+              <button type="button" class="chip-btn" data-prompt="Chính sách bảo hành đổi trả ra sao?">
+                Chính sách đổi trả?
+              </button>
+              <button type="button" class="chip-btn" data-prompt="/help">
+                /help
+              </button>
+              <button type="button" class="chip-btn" data-prompt="/human">
+                Gặp nhân viên (/human)
+              </button>
+              <button type="button" class="chip-btn" data-prompt="/ai">
+                Bật lại AI (/ai)
+              </button>
+            </div>
+
+            <form class="zalo-composer" id="form-sim-chat">
+              <input
+                type="text"
+                id="input-sim-message"
+                placeholder="Nhập tin nhắn như khách hàng trên Zalo..."
+                autocomplete="off"
+                required
+              />
+              <button type="submit" class="btn btn-primary" id="btn-sim-send">
+                Gửi tin
+              </button>
+            </form>
+          </div>
+
+          <!-- Cột phải: Kiểm thử gói tin Webhook Zalo OA có chữ ký SHA-256 -->
+          <div>
+            <div class="panel-card">
+              <div class="panel-card-header">
+                <div>
+                  <h2 class="panel-title">Kiểm thử Webhook Zalo OA (MAC SHA-256)</h2>
+                  <p class="panel-subtitle">
+                    Mô phỏng sự kiện <code>user_send_text</code> kèm chữ ký <code>X-ZEvent-Signature</code>.
+                  </p>
+                </div>
+              </div>
+
+              <form id="form-test-oa-webhook">
+                <div class="form-group">
+                  <label class="form-label" for="input-webhook-sender">Zalo User ID giả lập</label>
+                  <input
+                    type="text"
+                    class="form-input"
+                    id="input-webhook-sender"
+                    value="84988123456"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="input-webhook-text">Nội dung sự kiện gửi vào OA</label>
+                  <input
+                    type="text"
+                    class="form-input"
+                    id="input-webhook-text"
+                    value="Cho mình hỏi bên mình có xuất hóa đơn VAT và thanh toán ZaloPay không?"
+                    required
+                  />
+                </div>
+                <button type="submit" class="btn btn-secondary" id="btn-fire-webhook">
+                  Bắn sự kiện Webhook ký số
+                </button>
+              </form>
+
+              <pre class="code-box" id="webhook-test-output">// Nhấn "Bắn sự kiện Webhook ký số" để kiểm tra chuỗi ký X-ZEvent-Signature...</pre>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-card-header">
+                <div>
+                  <h2 class="panel-title">Nhật ký sự kiện Webhook gần đây</h2>
+                  <p class="panel-subtitle">Theo dõi các gói tin từ Zalo OA &amp; Zalo Bot theo thời gian thực.</p>
+                </div>
+              </div>
+              <div class="log-list" id="webhook-logs-container">
+                <div class="empty-state">Chưa có sự kiện Webhook nào được ghi nhận.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: HỘP THƯ KHÁCH HÀNG & CHUYỂN TIẾP NHÂN VIÊN -->
+      <section class="view-panel" id="view-inbox" aria-label="Hộp thư hội thoại">
+        <div class="inbox-layout">
+          <div class="inbox-list" id="inbox-list-container">
+            <div class="empty-state">Chưa có cuộc trò chuyện nào.</div>
+          </div>
+
+          <div class="inbox-detail">
+            <div class="inbox-detail-header" id="inbox-detail-header">
+              <div>
+                <strong id="inbox-active-title">Chọn một cuộc trò chuyện</strong>
+                <div class="form-hint" id="inbox-active-meta">
+                  Xem lịch sử tin nhắn hoặc tiếp quản trả lời thủ công thay cho AI.
+                </div>
+              </div>
+              <div class="top-bar-actions" id="inbox-actions-bar" style="display: none">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-handoff">
+                  Chuyển sang Nhân viên tư vấn
+                </button>
+                <button type="button" class="btn btn-danger btn-sm" id="btn-delete-conv">
+                  Xóa hội thoại
+                </button>
+              </div>
+            </div>
+
+            <div class="zalo-chat-messages" id="inbox-messages-container">
+              <div class="empty-state">
+                Chọn một khách hàng ở danh sách bên trái để xem chi tiết nội dung tư vấn.
+              </div>
+            </div>
+
+            <form class="zalo-composer" id="form-agent-reply" style="display: none">
+              <input
+                type="text"
+                id="input-agent-reply"
+                placeholder="Nhập câu trả lời trực tiếp của Nhân viên tư vấn gửi tới khách..."
+                required
+              />
+              <button type="submit" class="btn btn-primary" id="btn-send-agent-reply">
+                Gửi cho khách
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: HUẤN LUYỆN AI & CƠ SỞ TRI THỨC -->
+      <section class="view-panel" id="view-ai" aria-label="Cấu hình AI và Tri thức">
+        <div class="panel-card">
+          <div class="panel-card-header">
+            <div>
+              <h2 class="panel-title">Cấu hình Bộ não AI &amp; Kịch bản nhân vật</h2>
+              <p class="panel-subtitle">
+                Hỗ trợ Google Gemini API (khuyên dùng) hoặc bất kỳ cổng OpenAI-compatible nào (GPT-4o, OpenRouter, Groq).
+              </p>
+            </div>
+          </div>
+
+          <form id="form-ai-settings">
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="cfg-bot-name">Tên hiển thị của Trợ lý</label>
+                <input type="text" class="form-input" id="cfg-bot-name" required />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="cfg-ai-provider">Nhà cung cấp mô hình AI</label>
+                <select class="form-select" id="cfg-ai-provider">
+                  <option value="gemini">Google Gemini API (Khuyên dùng - Nhanh &amp; Miễn phí)</option>
+                  <option value="openai">OpenAI / OpenRouter / Tương thích OpenAI</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="cfg-gemini-key">Khóa Google Gemini API (GEMINI_API_KEY)</label>
+                <input
+                  type="password"
+                  class="form-input"
+                  id="cfg-gemini-key"
+                  placeholder="AIzaSy... (Lấy tại aistudio.google.com)"
+                />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="cfg-gemini-model">Mô hình Gemini</label>
+                <input type="text" class="form-input" id="cfg-gemini-model" value="gemini-2.5-flash" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="cfg-openai-key">Khóa OpenAI API (Tùy chọn)</label>
+                <input type="password" class="form-input" id="cfg-openai-key" placeholder="sk-..." />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="cfg-openai-model">Mô hình OpenAI &amp; Base URL</label>
+                <div style="display: flex; gap: 8px">
+                  <input
+                    type="text"
+                    class="form-input"
+                    id="cfg-openai-model"
+                    placeholder="gpt-4o-mini"
+                    style="max-width: 150px"
+                  />
+                  <input
+                    type="url"
+                    class="form-input"
+                    id="cfg-openai-base"
+                    placeholder="https://api.openai.com/v1"
+                  />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="cfg-temperature">Độ sáng tạo (Temperature: 0.0 - 1.5)</label>
+                <input
+                  type="number"
+                  step="0.1"
+                  min="0"
+                  max="1.5"
+                  class="form-input"
+                  id="cfg-temperature"
+                  value="0.4"
+                />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="cfg-autoreply">Trạng thái phản hồi tự động</label>
+                <select class="form-select" id="cfg-autoreply">
+                  <option value="true">Bật tự động trả lời tin nhắn mới</option>
+                  <option value="false">Tạm dừng toàn bộ AI (chỉ lưu tin nhắn vào Hộp thư)</option>
+                </select>
+              </div>
+
+              <div class="form-group full">
+                <label class="form-label" for="cfg-system-prompt">Chỉ dẫn hệ thống (System Prompt)</label>
+                <textarea class="form-textarea" id="cfg-system-prompt" rows="5" required></textarea>
+              </div>
+
+              <div class="form-group full">
+                <label class="form-label" for="cfg-welcome-msg">Tin nhắn chào mừng (Khi khách Follow OA hoặc gõ /start)</label>
+                <textarea class="form-textarea" id="cfg-welcome-msg" rows="2" required></textarea>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="btn-save-ai-settings">
+              Lưu cấu hình AI
+            </button>
+          </form>
+        </div>
+
+        <!-- Cơ sở tri thức nội bộ -->
+        <div class="panel-card">
+          <div class="panel-card-header">
+            <div>
+              <h2 class="panel-title">Cơ sở tri thức nội bộ (RAG Knowledge Base)</h2>
+              <p class="panel-subtitle">
+                Các tài liệu về giá bán, vận chuyển, bảo hành dưới đây sẽ được tự động trích xuất đưa vào ngữ cảnh trả lời của AI.
+              </p>
+            </div>
+          </div>
+
+          <form id="form-add-kb" style="margin-bottom: 20px">
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="kb-title">Tiêu đề tri thức / Câu hỏi thường gặp</label>
+                <input
+                  type="text"
+                  class="form-input"
+                  id="kb-title"
+                  placeholder="Ví dụ: Bảng giá gói dịch vụ VIP"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="kb-category">Danh mục &amp; Từ khóa (cách nhau dấu phẩy)</label>
+                <div style="display: flex; gap: 8px">
+                  <input
+                    type="text"
+                    class="form-input"
+                    id="kb-category"
+                    placeholder="Bảng giá"
+                    style="max-width: 140px"
+                  />
+                  <input
+                    type="text"
+                    class="form-input"
+                    id="kb-keywords"
+                    placeholder="bang gia, goi vip, chi phi, bao nhieu tien"
+                  />
+                </div>
+              </div>
+              <div class="form-group full">
+                <label class="form-label" for="kb-content">Nội dung chi tiết chính xác</label>
+                <textarea
+                  class="form-textarea"
+                  id="kb-content"
+                  rows="3"
+                  placeholder="Nhập thông tin chính xác để AI tư vấn cho khách..."
+                  required
+                ></textarea>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-secondary" id="btn-add-kb">
+              + Thêm vào Cơ sở tri thức
+            </button>
+          </form>
+
+          <div class="kb-list" id="kb-items-container"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: KẾT NỐI ZALO OFFICIAL ACCOUNT & ZALO BOT PLATFORM -->
+      <section class="view-panel" id="view-zalo" aria-label="Cấu hình kênh Zalo">
+        <div class="panel-card">
+          <div class="panel-card-header">
+            <div>
+              <h2 class="panel-title">Đường dẫn Webhook &amp; Callback (Sao chép vào Zalo Developers)</h2>
+              <p class="panel-subtitle">
+                Khi triển khai lên VPS, Render, Railway hoặc dùng ngrok/Cloudflare Tunnel, hãy dán các đường dẫn HTTPS dưới đây vào trang quản trị Zalo.
+              </p>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <span class="form-label">1. Zalo Official Account Webhook URL (OA v3.0)</span>
+              <div class="url-copy-bar">
+                <code id="url-zalo-oa-webhook">/api/webhook/zalo-oa</code>
+                <button type="button" class="btn btn-secondary btn-sm" data-copy-target="url-zalo-oa-webhook">
+                  Sao chép
+                </button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <span class="form-label">2. Zalo OAuth v4 Callback URL (Cấp quyền PKCE)</span>
+              <div class="url-copy-bar">
+                <code id="url-zalo-oauth-callback">/api/zalo/oauth/callback</code>
+                <button type="button" class="btn btn-secondary btn-sm" data-copy-target="url-zalo-oauth-callback">
+                  Sao chép
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kênh 1: Zalo Official Account -->
+        <div class="panel-card">
+          <div class="panel-card-header">
+            <div>
+              <h2 class="panel-title">Kênh 1 (Khuyên dùng): Zalo Official Account (OA API v3.0)</h2>
+              <p class="panel-subtitle">
+                Tích hợp xác thực chữ ký <code>X-ZEvent-Signature</code> và cơ chế tự động làm mới <code>refresh_token</code> chống đụng độ (Single-Flight Mutex).
+              </p>
+            </div>
+          </div>
+
+          <form id="form-zalo-oa-config">
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="cfg-zalo-app-id">Zalo App ID</label>
+                <input type="text" class="form-input" id="cfg-zalo-app-id" placeholder="Ví dụ: 394827162534918273" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="cfg-zalo-app-secret">Zalo App Secret Key (Dùng cho OAuth v4)</label>
+                <input type="password" class="form-input" id="cfg-zalo-app-secret" placeholder="Khóa bí mật của ứng dụng" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="cfg-zalo-oa-secret">OA Secret Key (Xác thực chữ ký Webhook)</label>
+                <input type="password" class="form-input" id="cfg-zalo-oa-secret" placeholder="Khóa bí mật Webhook OA" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="cfg-zalo-verify-sig">Kiểm tra chữ ký X-ZEvent-Signature</label>
+                <select class="form-select" id="cfg-zalo-verify-sig">
+                  <option value="true">Bắt buộc xác thực SHA-256 (An toàn cho Production)</option>
+                  <option value="false">Tạm bỏ qua kiểm tra chữ ký (Chỉ dùng khi gỡ lỗi)</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap">
+              <button type="submit" class="btn btn-primary" id="btn-save-oa-config">
+                Lưu thông số Zalo App &amp; OA
+              </button>
+              <button type="button" class="btn btn-secondary" id="btn-gen-pkce-url">
+                Tạo link ủy quyền OAuth v4 (PKCE)
+              </button>
+            </div>
+          </form>
+
+          <hr style="border: none; border-top: 1px solid var(--border-subtle); margin: 20px 0" />
+
+          <form id="form-zalo-oa-tokens">
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="input-oa-access-token">Cập nhật OA Access Token khởi tạo</label>
+                <input
+                  type="password"
+                  class="form-input"
+                  id="input-oa-access-token"
+                  placeholder="Dán Access Token từ Zalo API Explorer..."
+                />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="input-oa-refresh-token">Cập nhật OA Refresh Token (Tự gia hạn 90 ngày)</label>
+                <input
+                  type="password"
+                  class="form-input"
+                  id="input-oa-refresh-token"
+                  placeholder="Dán Refresh Token từ Zalo API Explorer..."
+                />
+              </div>
+            </div>
+            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap">
+              <button type="submit" class="btn btn-secondary" id="btn-save-oa-tokens">
+                Lưu cặp Token OA
+              </button>
+              <button type="button" class="btn btn-secondary" id="btn-refresh-oa-token">
+                Làm mới Token ngay (Test OAuth v4)
+              </button>
+              <span class="form-hint" id="oa-token-expiry-hint"></span>
+            </div>
+          </form>
+        </div>
+
+        <!-- Kênh 2: Zalo Bot Platform -->
+        <div class="panel-card">
+          <div class="panel-card-header">
+            <div>
+              <h2 class="panel-title">Kênh 2 (Tùy chọn): Zalo Bot Platform (Zalo Bot Manager)</h2>
+              <p class="panel-subtitle">
+                Dành cho tài khoản tạo bot qua Mini App <strong>Zalo Bot Creator</strong> (<code>bot-api.zaloplatforms.com</code>). Hỗ trợ chạy <strong>Long-Polling</strong> ngay trên máy cá nhân không cần tên miền HTTPS!
+              </p>
+            </div>
+          </div>
+
+          <form id="form-zalo-bot-config">
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="cfg-zalo-bot-token">Zalo Bot Token (Định dạng {bot_id}:{secret})</label>
+                <input type="password" class="form-input" id="cfg-zalo-bot-token" placeholder="123456789:abcxyz..." />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="cfg-zalo-bot-mode">Chế độ nhận tin nhắn Zalo Bot</label>
+                <select class="form-select" id="cfg-zalo-bot-mode">
+                  <option value="disabled">Tắt kênh Zalo Bot Platform</option>
+                  <option value="polling">Long-Polling (getUpdates — chạy Local không cần HTTPS)</option>
+                  <option value="webhook">Webhook HTTPS (Khuyên dùng cho máy chủ Production)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="cfg-zalo-bot-webhook-url">Tên miền HTTPS công khai (Nếu chọn Webhook)</label>
+                <input
+                  type="url"
+                  class="form-input"
+                  id="cfg-zalo-bot-webhook-url"
+                  placeholder="https://zalo-bot.tenmien.vn"
+                />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="cfg-zalo-bot-secret">X-Bot-Api-Secret-Token (8 - 256 ký tự)</label>
+                <input
+                  type="text"
+                  class="form-input"
+                  id="cfg-zalo-bot-secret"
+                  placeholder="Chuỗi bí mật bảo vệ Webhook"
+                />
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap">
+              <button type="submit" class="btn btn-primary" id="btn-save-bot-config">
+                Lưu cấu hình Zalo Bot
+              </button>
+              <button type="button" class="btn btn-secondary" id="btn-register-bot-webhook">
+                Đăng ký setWebhook lên Zalo
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>

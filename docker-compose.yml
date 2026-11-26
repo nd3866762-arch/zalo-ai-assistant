@@ -1,0 +1,11 @@
+services:
+  zalo-ai-assistant:
+    build: .
+    container_name: zalo-ai-assistant
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data

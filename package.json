@@ -1,0 +1,41 @@
+{
+  "name": "zalo-ai-assistant",
+  "version": "1.0.0",
+  "description": "Trợ lý AI thông minh cho Zalo Official Account (OA API v3) & Zalo Bot Platform tích hợp Google Gemini, quản lý hội thoại, tri thức nội bộ và bảng điều khiển Web.",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts"
+  },
+  "keywords": [
+    "zalo",
+    "zalo-oa",
+    "zalo-bot",
+    "gemini",
+    "ai-assistant",
+    "chatbot",
+    "vietnam",
+    "typescript"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.13.5",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3"
+  }
+}
