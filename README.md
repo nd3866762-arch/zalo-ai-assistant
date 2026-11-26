@@ -2,6 +2,8 @@
 
 Giải pháp mã nguồn mở **Trợ lý AI chăm sóc khách hàng trên Zalo** viết bằng **Node.js + TypeScript**, tích hợp chuẩn **Zalo Official Account (OA API v3.0 & OAuth v4)**, **Zalo Bot Platform (`bot-api.zaloplatforms.com`)**, bộ não **Google Gemini / OpenAI**, **Cơ sở tri thức nội bộ (RAG tiếng Việt)** và **Bảng điều khiển Web & Giả lập Chat trực quan**.
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/nd3866762-arch/zalo-ai-assistant)
+
 ---
 
 ## ✨ Tính năng nổi bật
